@@ -1,0 +1,232 @@
+// https://pris.ly/d/prisma-schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  GYM_OWNER
+  USER
+}
+
+enum DietPreference {
+  VEG
+  NON_VEG
+  VEGAN
+  CUSTOM
+}
+
+enum Difficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum SubscriptionPlan {
+  BASIC
+  PRO
+  ENTERPRISE
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String?
+  image        String?
+  passwordHash String
+  role         Role      @default(USER)
+  emailVerified DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  ownedGyms      Gym[]            @relation("GymOwner")
+  healthProfile  HealthProfile?
+  dietPlans      DietPlan[]
+  gymId          String?
+  gym            Gym?             @relation("TenantMembers", fields: [gymId], references: [id])
+  blogs          Blog[]
+  reviews        Review[]
+}
+
+/// Multi-tenant gym entity (SaaS customer). `id` scopes member users via `User.gymId`.
+model Gym {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  description    String   @db.Text
+  city           String
+  state          String
+  address        String?
+  franchiseTag   String?
+  isApproved     Boolean  @default(false)
+  metaTitle      String?
+  metaDescription String? @db.Text
+  ownerId        String
+  owner          User     @relation("GymOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  subscription GymSubscription?
+  members      User[] @relation("TenantMembers")
+  reviews      Review[]
+  gallery      GalleryImage[]
+
+  @@index([city])
+  @@index([franchiseTag])
+  @@index([isApproved])
+}
+
+model GymSubscription {
+  id                String              @id @default(cuid())
+  gymId             String              @unique
+  gym               Gym                 @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  plan              SubscriptionPlan    @default(BASIC)
+  status            SubscriptionStatus  @default(TRIALING)
+  currentPeriodEnd  DateTime?
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+}
+
+model HealthProfile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  heightCm       Int?
+  weightKg       Float?
+  goals          String?  @db.Text
+  dietPreference DietPreference @default(CUSTOM)
+  notes          String?  @db.Text
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model DietPlan {
+  id         String         @id @default(cuid())
+  userId     String?
+  user       User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type       DietPreference
+  title      String
+  summary    String         @db.Text
+  mealPlan   Json
+  createdAt  DateTime       @default(now())
+}
+
+model Exercise {
+  id           String     @id @default(cuid())
+  name         String
+  slug         String     @unique
+  difficulty   Difficulty
+  category     String
+  warmup       Boolean    @default(false)
+  instructions String     @db.Text
+  metaTitle    String?
+  metaDescription String? @db.Text
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([slug])
+  @@index([difficulty])
+}
+
+model SupplementArticle {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  summary     String   @db.Text
+  body        String   @db.Text
+  metaTitle   String?
+  metaDescription String? @db.Text
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([slug])
+}
+
+enum ContactType {
+  B2B
+  B2C
+}
+
+model Contact {
+  id        String      @id @default(cuid())
+  firstName String
+  lastName  String
+  email     String
+  type      ContactType @default(B2C)
+  message   String?     @db.Text
+  createdAt DateTime    @default(now())
+}
+
+model Program {
+  id          String   @id @default(cuid())
+  title       String
+  slug        String   @unique
+  description String   @db.Text
+  image       String?
+  duration    String?  // e.g., "12 Weeks"
+  difficulty  Difficulty @default(BEGINNER)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  reviews     Review[]
+  images      GalleryImage[]
+}
+
+model Blog {
+  id        String   @id @default(cuid())
+  title     String
+  slug      String   @unique
+  content   String   @db.Text
+  image     String?
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([authorId])
+  @@index([slug])
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int      @default(5)
+  comment   String   @db.Text
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gymId     String?
+  gym       Gym?     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  programId String?
+  program   Program? @relation(fields: [programId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([gymId])
+  @@index([programId])
+}
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  url       String
+  caption   String?
+  gymId     String?
+  gym       Gym?     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  programId String?
+  program   Program? @relation(fields: [programId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([gymId])
+  @@index([programId])
+}
