@@ -1,0 +1,31 @@
+{
+  "navigation": {
+    "explore": "Explore Karein",
+    "community": "Community",
+    "gyms": "Gyms Dhoonde",
+    "gallery": "Gallery",
+    "blog": "Blog",
+    "login": "Login Karein",
+    "getStarted": "Start Karein",
+    "dashboard": "Dashboard",
+    "logout": "Logout",
+    "switchLang": "Bhasha Change Karein"
+  },
+  "home": {
+    "empowering": "BHARAT KI FITNESS ECONOMY KO EMPOWER KARNA",
+    "headlineHighlight": "LOCAL MARKET KO",
+    "headlineSub": "DOMINATE KAREIN",
+    "description": "Gym Owners ke liye best SaaS aur members ke liye awesome tools. 100% Visibility pane ke liye design kiya gaya hai.",
+    "ctaGymOwner": "Main Gym Owner Hoon",
+    "ctaMember": "Main Fitness Enthusiast Hoon"
+  },
+  "login": {
+    "title": "Welcome Back",
+    "description": "Apne account mein login karne ke liye email enter karein",
+    "emailLabel": "Email Id",
+    "passwordLabel": "Password",
+    "signInButton": "Sign In Karein",
+    "noAccount": "Account nahi hai?",
+    "signUp": "Sign up karein"
+  }
+}

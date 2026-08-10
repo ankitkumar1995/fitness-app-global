@@ -2,18 +2,15 @@ import Link from "next/link";
 import { auth } from "@/auth";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserAccountNav } from "./user-account-nav";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { getDictionary } from "@/lib/dictionary";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export async function SiteHeader() {
+export async function SiteHeader({ lang }: { lang: string }) {
   const session = await auth();
+  const dict = await getDictionary(lang);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-md dark:bg-zinc-900/80">
@@ -47,85 +44,54 @@ export async function SiteHeader() {
           </Link>
 
           <nav className="hidden md:flex items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-accent hover:text-foreground transition-all outline-none dark:text-zinc-400">
-                Explore <ChevronDown className="h-3 w-3" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56">
-                <DropdownMenuItem asChild>
-                  <Link href="/programs/fat-to-fit" className="font-bold text-primary">100-Day Fat to Fit</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/gyms">Gyms</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/supplements">Supplements</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/programs">Programs</Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <div className="relative group">
+              <button className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors outline-none dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50">
+                {dict.navigation.explore} <ChevronDown className="h-3 w-3 transition-transform group-hover:rotate-180" />
+              </button>
+              <div className="absolute left-0 top-full mt-1 hidden w-40 flex-col rounded-md border border-border bg-background p-1 shadow-md group-hover:flex opacity-0 group-hover:opacity-100 transition-opacity">
+                <Link href={`/${lang}/gyms`} className="relative flex w-full cursor-pointer items-center rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground">
+                  {dict.navigation.gyms}
+                </Link>
+              </div>
+            </div>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-accent hover:text-foreground transition-all outline-none dark:text-zinc-400">
-                Community <ChevronDown className="h-3 w-3" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-48">
-                <DropdownMenuItem asChild>
-                  <Link href="/gallery">Gallery</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/blog">Blog</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/reviews">Reviews</Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-accent hover:text-foreground transition-all outline-none dark:text-zinc-400">
-                Wellness <ChevronDown className="h-3 w-3" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-48">
-                <DropdownMenuItem asChild>
-                  <Link href="/ayurveda" className="font-bold text-primary">Ayurveda</Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/tools">Tools</Link>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <div className="relative group">
+              <button className="flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 transition-colors outline-none dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-50">
+                {dict.navigation.community} <ChevronDown className="h-3 w-3 transition-transform group-hover:rotate-180" />
+              </button>
+              <div className="absolute left-0 top-full mt-1 hidden w-40 flex-col rounded-md border border-border bg-background p-1 shadow-md group-hover:flex opacity-0 group-hover:opacity-100 transition-opacity">
+                <Link href={`/${lang}/gallery`} className="relative flex w-full cursor-pointer items-center rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground">
+                  {dict.navigation.gallery}
+                </Link>
+                <Link href={`/${lang}/blog`} className="relative flex w-full cursor-pointer items-center rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground">
+                  {dict.navigation.blog}
+                </Link>
+              </div>
+            </div>
           </nav>
         </div>
 
         <div className="flex items-center gap-4">
-          <Link
-            href="/ai-coach"
-            className="hidden sm:flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-emerald-500/20 hover:bg-emerald-600 transition-all hover:scale-105 active:scale-95"
-          >
-            <Sparkles className="h-4 w-4 fill-white" />
-            AI Coach
-          </Link>
+
 
           <div className="flex items-center gap-3 pl-2 border-l border-border">
+            <LanguageSwitcher currentLang={lang} />
             <ThemeToggle />
             {session?.user ? (
               <UserAccountNav user={session.user} />
             ) : (
               <div className="flex items-center gap-2">
                 <Link
-                  href="/login"
+                  href={`/${lang}/login`}
                   className="rounded-lg px-4 py-2 text-sm font-medium text-zinc-600 hover:text-foreground hover:bg-accent transition-all dark:text-zinc-400"
                 >
-                  Login
+                  {dict.navigation.login}
                 </Link>
                 <Link
-                  href="/register"
+                  href={`/${lang}/register`}
                   className="relative group rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-md hover:shadow-lg transition-all"
                 >
-                  Get Started
+                  {dict.navigation.getStarted}
                 </Link>
               </div>
             )}

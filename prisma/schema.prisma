@@ -57,7 +57,6 @@ model User {
   gymId          String?
   gym            Gym?             @relation("TenantMembers", fields: [gymId], references: [id])
   blogs          Blog[]
-  reviews        Review[]
 }
 
 /// Multi-tenant gym entity (SaaS customer). `id` scopes member users via `User.gymId`.
@@ -79,9 +78,13 @@ model Gym {
   updatedAt      DateTime @updatedAt
 
   subscription GymSubscription?
-  members      User[] @relation("TenantMembers")
-  reviews      Review[]
-  gallery      GalleryImage[]
+  users        User[] @relation("TenantMembers")
+  gymMembers      Member[]
+  membershipPlans MembershipPlan[]
+  payments        Payment[]
+  staff           Staff[]
+  gallery         GalleryImage[]
+  classes         GymClass[]
 
   @@index([city])
   @@index([franchiseTag])
@@ -123,38 +126,6 @@ model DietPlan {
   createdAt  DateTime       @default(now())
 }
 
-model Exercise {
-  id           String     @id @default(cuid())
-  name         String
-  slug         String     @unique
-  difficulty   Difficulty
-  category     String
-  warmup       Boolean    @default(false)
-  instructions String     @db.Text
-  metaTitle    String?
-  metaDescription String? @db.Text
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-
-  @@index([slug])
-  @@index([difficulty])
-}
-
-model SupplementArticle {
-  id          String   @id @default(cuid())
-  slug        String   @unique
-  title       String
-  summary     String   @db.Text
-  body        String   @db.Text
-  metaTitle   String?
-  metaDescription String? @db.Text
-  published   Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  @@index([slug])
-}
-
 enum ContactType {
   B2B
   B2C
@@ -168,21 +139,6 @@ model Contact {
   type      ContactType @default(B2C)
   message   String?     @db.Text
   createdAt DateTime    @default(now())
-}
-
-model Program {
-  id          String   @id @default(cuid())
-  title       String
-  slug        String   @unique
-  description String   @db.Text
-  image       String?
-  duration    String?  // e.g., "12 Weeks"
-  difficulty  Difficulty @default(BEGINNER)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  reviews     Review[]
-  images      GalleryImage[]
 }
 
 model Blog {
@@ -200,33 +156,172 @@ model Blog {
   @@index([slug])
 }
 
-model Review {
-  id        String   @id @default(cuid())
-  rating    Int      @default(5)
-  comment   String   @db.Text
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  gymId     String?
-  gym       Gym?     @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  programId String?
-  program   Program? @relation(fields: [programId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
-
-  @@index([userId])
-  @@index([gymId])
-  @@index([programId])
-}
-
 model GalleryImage {
   id        String   @id @default(cuid())
   url       String
   caption   String?
   gymId     String?
   gym       Gym?     @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  programId String?
-  program   Program? @relation(fields: [programId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
   @@index([gymId])
-  @@index([programId])
+}
+
+enum MemberStatus {
+  ACTIVE
+  EXPIRED
+  FROZEN
+  CANCELLED
+}
+
+enum PaymentMode {
+  CASH
+  UPI
+  CARD
+  ONLINE
+  EMI
+}
+
+enum StaffRole {
+  TRAINER
+  RECEPTIONIST
+  MANAGER
+  OWNER
+}
+
+model Member {
+  id               String       @id @default(cuid())
+  gymId            String
+  name             String
+  phone            String
+  email            String?
+  photo            String?
+  qrCode           String       @unique @default(cuid())
+  address          String?
+  emergencyContact String?
+  healthGoal       String?      // "weight_loss" | "muscle_gain" | "general"
+  dietPreference   DietPreference @default(CUSTOM)
+  membershipPlanId String
+  joinDate         DateTime     @default(now())
+  expiryDate       DateTime
+  status           MemberStatus @default(ACTIVE)
+  notes            String?      @db.Text
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  gym         Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  plan        MembershipPlan @relation(fields: [membershipPlanId], references: [id])
+  payments    Payment[]
+  attendances Attendance[]
+  classBookings ClassBooking[]
+
+  @@index([gymId])
+  @@index([status])
+  @@index([expiryDate])
+  @@index([phone])
+}
+
+model MembershipPlan {
+  id           String   @id @default(cuid())
+  gymId        String
+  name         String   // "1 Month", "3 Month Advance", "Annual"
+  durationDays Int      // 30, 90, 180, 365
+  price        Decimal  @db.Decimal(10, 2)
+  description  String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  gym     Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  members Member[]
+
+  @@index([gymId])
+}
+
+model Payment {
+  id         String      @id @default(cuid())
+  memberId   String
+  gymId      String
+  amount     Decimal     @db.Decimal(10, 2)
+  mode       PaymentMode @default(CASH)
+  note       String?
+  receiptNo  String?     @unique
+  paidAt     DateTime    @default(now())
+  createdAt  DateTime    @default(now())
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  gym    Gym    @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@index([gymId])
+  @@index([paidAt])
+}
+
+model Attendance {
+  id        String   @id @default(cuid())
+  memberId  String
+  gymId     String
+  checkedAt DateTime @default(now())
+  note      String?
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId])
+  @@index([gymId])
+  @@index([checkedAt])
+}
+
+model Staff {
+  id        String    @id @default(cuid())
+  gymId     String
+  name      String
+  phone     String
+  role      StaffRole @default(TRAINER)
+  salary    Decimal?  @db.Decimal(10, 2)
+  joinDate  DateTime  @default(now())
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  gym Gym @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  @@index([gymId])
+}
+
+model GymClass {
+  id          String   @id @default(cuid())
+  gymId       String
+  name        String   // "Morning Yoga", "CrossFit WOD"
+  instructor  String?
+  capacity    Int      @default(20)
+  startTime   DateTime
+  duration    Int      // minutes
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  gym       Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  bookings  ClassBooking[]
+
+  @@index([gymId])
+  @@index([startTime])
+}
+
+model ClassBooking {
+  id        String   @id @default(cuid())
+  classId   String
+  memberId  String
+  bookedAt  DateTime @default(now())
+  status    BookingStatus @default(CONFIRMED)
+
+  gymClass  GymClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([classId])
+  @@index([memberId])
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+  ATTENDED
 }

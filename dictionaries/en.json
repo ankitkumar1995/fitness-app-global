@@ -1,0 +1,31 @@
+{
+  "navigation": {
+    "explore": "Explore",
+    "community": "Community",
+    "gyms": "Finding Gyms",
+    "gallery": "Gallery",
+    "blog": "Blog",
+    "login": "Login",
+    "getStarted": "Get Started",
+    "dashboard": "Dashboard",
+    "logout": "Logout",
+    "switchLang": "Change Language"
+  },
+  "home": {
+    "empowering": "EMPOWERING BHARAT'S FITNESS ECONOMY",
+    "headlineHighlight": "DOMINATE THE",
+    "headlineSub": "LOCAL MARKET",
+    "description": "Scalable multi-tenant SaaS for Gym Owners and high-performance tools for Members. Engineered for 100% Visibility.",
+    "ctaGymOwner": "I am a Gym Owner",
+    "ctaMember": "I am a Fitness Enthusiast"
+  },
+  "login": {
+    "title": "Welcome back",
+    "description": "Enter your email to sign in to your FitSaaS account",
+    "emailLabel": "Email",
+    "passwordLabel": "Password",
+    "signInButton": "Sign In",
+    "noAccount": "Don't have an account?",
+    "signUp": "Sign up"
+  }
+}

@@ -36,9 +36,8 @@ export function SiteFooter() {
             <h4 className="text-sm font-bold uppercase tracking-widest mb-6">Explore</h4>
             <ul className="space-y-4 text-sm">
               <li><Link href="/gyms" className="text-muted-foreground hover:text-primary transition-colors">Find Gyms</Link></li>
-              <li><Link href="/supplements" className="text-muted-foreground hover:text-primary transition-colors">Supplements</Link></li>
-              <li><Link href="/guides" className="text-muted-foreground hover:text-primary transition-colors">Fitness Guides</Link></li>
-              <li><Link href="/best-diet-for-weight-loss" className="text-muted-foreground hover:text-primary transition-colors">Diet Plans</Link></li>
+              <li><Link href="/blog" className="text-muted-foreground hover:text-primary transition-colors">Blog</Link></li>
+              <li><Link href="/gallery" className="text-muted-foreground hover:text-primary transition-colors">Gallery</Link></li>
               <li><Link href="/sitemap" className="text-muted-foreground hover:text-primary transition-colors">Sitemap</Link></li>
             </ul>
           </div>

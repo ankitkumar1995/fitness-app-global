@@ -78,65 +78,7 @@ async function main() {
     },
   });
 
-  await prisma.exercise.upsert({
-    where: { slug: "goblet-squat-foundation" },
-    update: {},
-    create: {
-      name: "Goblet Squat (Foundation Pattern)",
-      slug: "goblet-squat-foundation",
-      difficulty: Difficulty.BEGINNER,
-      category: "Lower body",
-      warmup: false,
-      instructions:
-        "Hold a single dumbbell or kettlebell at chest height. Sit hips back and down, keeping ribs stacked over pelvis. Drive evenly through mid-foot and stand tall. Great for learning squat mechanics with upright torso.",
-      metaTitle: "Goblet squat tutorial for beginners",
-      metaDescription:
-        "Step-by-step goblet squat cues for Indian gym beginners focused on safe depth and posture.",
-    },
-  });
 
-  await prisma.exercise.upsert({
-    where: { slug: "dynamic-hip-mobility-warmup" },
-    update: {},
-    create: {
-      name: "Dynamic Hip Mobility Circuit",
-      slug: "dynamic-hip-mobility-warmup",
-      difficulty: Difficulty.BEGINNER,
-      category: "Warmup",
-      warmup: true,
-      instructions:
-        "90/90 hip switches, bodyweight lateral lunges, and hip circles for two rounds of 30–45 seconds each. Keeps synovial fluid moving before heavy squats or running.",
-      metaTitle: "Daily hip warmup routine before leg day",
-      metaDescription:
-        "Short mobility circuit for gym-goers who sit long hours and need safer hip ranges before training.",
-    },
-  });
-
-  await prisma.supplementArticle.upsert({
-    where: { slug: "protein-india-practical-guide" },
-    update: {},
-    create: {
-      slug: "protein-india-practical-guide",
-      title: "Protein supplementation for Indian diets: practical guardrails",
-      summary:
-        "How to pair dairy, pulses, and powders without overspending or GI issues.",
-      body: `Entity primer:
-- Whey: fast digesting; useful post-training for many (not mandatory for everyone).
-- Casein: slower; sometimes helpful before long fasting windows.
-- Plant blends: choose diversified sources (pea + rice) for amino completeness.
-
-Checklist:
-- Aim for baseline protein from whole foods first.
-- Third-party tested products matter when budget allows.
-- Hydrate; spread intake across meals for satiety.
-
-This is educational content—not medical advice. Consult a clinician for renal or metabolic conditions.`,
-      published: true,
-      metaTitle: "Protein supplements India — practical guide",
-      metaDescription:
-        "Balanced, non-hype guidance on protein powders within typical Indian eating patterns.",
-    },
-  });
 
   await prisma.healthProfile.upsert({
     where: { userId: admin.id },
