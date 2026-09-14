@@ -77,14 +77,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
-  params
+  params,
 }: Readonly<{
   children: React.ReactNode;
-  params: { lang: string };
+  params: Promise<{ lang: string }>;
 }>) {
-  const { lang } = params;
+  const { lang } = await params;
   return (
     <html lang={lang} className="h-full" suppressHydrationWarning>
       <body
@@ -102,4 +102,3 @@ export default function RootLayout({
     </html>
   );
 }
-
